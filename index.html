@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renan Santana - Corretor de Imóveis de Alto Padrão</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados e para animações */
+        body {
+            background-color: #ffffff;
+            color: #1a202c;
+        }
+
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.pexels.com/photos/210617/pexels-photo-210617.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Animações de entrada */
+        .reveal {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, filter 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translateY(0);
+        }
+
+        /* Acordeão */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 500px;
+        }
+        .accordion-item.active .plus-icon {
+            transform: rotate(45deg);
+        }
+        
+        /* Filtro de imóveis */
+        .filter-btn.active {
+            background-color: #111827; /* Azul Escuro */
+            color: white;
+        }
+
+        /* Menu Mobile Fullscreen */
+        #mobile-menu {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* Evita que a imagem quebre dentro da coluna do masonry */
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1rem; /* Equivalente a gap-4 */
+        }
+        
+        /* === Floating Animated Button Styles === */
+        .floating-buttons {
+            position: fixed;
+            bottom: 1.25rem; /* 20px */
+            right: 1.25rem; /* 20px */
+            z-index: 40;
+        }
+
+        .floating-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .floating-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .whatsapp-pulse-btn {
+            background: #25D366;
+            position: relative;
+            z-index: 1;
+        }
+
+        .whatsapp-pulse-btn svg {
+            animation: shake-animation 2.5s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        .whatsapp-pulse-btn::before,
+        .whatsapp-pulse-btn::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: #25D366;
+            animation: pulse-animation 2.2s infinite ease-out;
+            z-index: -1;
+        }
+
+        .whatsapp-pulse-btn::after {
+            animation-delay: 1.1s;
+        }
+
+        @keyframes pulse-animation {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.8);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shake-animation {
+            0% { transform: rotate(0deg); }
+            5% { transform: rotate(15deg); }
+            15% { transform: rotate(-10deg); }
+            25% { transform: rotate(8deg); }
+            35% { transform: rotate(-5deg); }
+            45% { transform: rotate(2deg); }
+            50% { transform: rotate(0deg); }
+            100% { transform: rotate(0deg); }
+        }
+        /* === END: Floating Button Styles === */
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="fixed top-0 left-0 w-full z-50 bg-black/30 backdrop-blur-lg transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <a href="#" class="text-2xl font-bold text-white uppercase">Renan Santana</a>
+                </div>
+                <nav class="hidden lg:flex lg:items-center lg:space-x-8">
+                    <a href="#about" class="text-white hover:text-gray-300 font-medium transition-colors">Sobre Mim</a>
+                    <a href="#services" class="text-white hover:text-gray-300 font-medium transition-colors">Serviços</a>
+                    <a href="#properties" class="text-white hover:text-gray-300 font-medium transition-colors">Imóveis</a>
+                    <a href="#faq" class="text-white hover:text-gray-300 font-medium transition-colors">FAQ</a>
+                    <a href="#contact" class="text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg font-semibold transition-colors">Contato</a>
+                </nav>
+                <div class="lg:hidden">
+                    <button id="mobile-menu-button" class="text-white p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="mobile-menu" class="fixed top-0 left-0 w-full h-full bg-gray-900/95 backdrop-blur-sm z-[60] flex flex-col items-center justify-center transform translate-x-full lg:hidden">
+        <button id="mobile-menu-close-button" class="absolute top-5 right-5 text-white p-2">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <nav class="flex flex-col items-center space-y-8">
+            <a href="#about" class="mobile-menu-link text-3xl font-medium text-white">Sobre Mim</a>
+            <a href="#services" class="mobile-menu-link text-3xl font-medium text-white">Serviços</a>
+            <a href="#properties" class="mobile-menu-link text-3xl font-medium text-white">Imóveis</a>
+            <a href="#faq" class="mobile-menu-link text-3xl font-medium text-white">FAQ</a>
+            <a href="#contact" class="mobile-menu-link text-3xl font-medium text-white bg-blue-600 px-6 py-3 rounded-lg">Contato</a>
+        </nav>
+    </div>
+
+    <main>
+        <section id="hero" class="hero-bg min-h-screen flex items-center justify-center text-center">
+            <article class="text-white py-32 px-4 space-y-6">
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold capitalize reveal">
+                    O imóvel dos seus sonhos em Riviera e São Paulo
+                </h1>
+                <p class="max-w-3xl mx-auto text-lg sm:text-xl text-gray-200 reveal" style="transition-delay: 0.2s;">
+                    Assessoria completa e personalizada para encontrar o seu lar ou investimento ideal. A exclusividade e a segurança que você merece.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4 reveal" style="transition-delay: 0.4s;">
+                    <a href="#properties" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold text-lg transition-transform hover:scale-105">
+                        Ver Imóveis
+                    </a>
+                    <a href="#contact" class="bg-transparent border-2 border-white hover:bg-white hover:text-black text-white px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-300">
+                        Fale Comigo
+                    </a>
+                </div>
+            </article>
+        </section>
+
+        <section id="about" class="py-20 px-4 bg-white">
+            <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                <div class="reveal">
+                    <img src="https://images.pexels.com/photos/837140/pexels-photo-837140.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Corretor Renan Santana" class="rounded-lg shadow-2xl w-full h-full object-cover">
+                </div>
+                <div class="reveal" style="transition-delay: 0.2s;">
+                    <span class="text-blue-600 font-semibold">QUEM SOU EU</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 my-4">
+                        Conectando você aos melhores imóveis há mais de 15 anos.
+                    </h2>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Meu nome é Renan Santana, e sou especialista no mercado imobiliário de alto padrão. Com uma carreira consolidada, atuo com foco total na Riviera de São Lourenço e nos bairros mais nobres da Grande São Paulo, oferecendo um serviço que vai além da simples corretagem.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Entendo que a compra de um imóvel é um marco importante. Por isso, meu compromisso é com a transparência, a ética e a busca incansável pelo imóvel que atenda perfeitamente às suas expectativas de vida e investimento.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+                        <div>
+                            <span class="text-3xl font-bold text-blue-600">15+</span>
+                            <p class="text-gray-500">Anos de Experiência</p>
+                        </div>
+                        <div>
+                            <span class="text-3xl font-bold text-blue-600">R$500M+</span>
+                            <p class="text-gray-500">Em Vendas Realizadas</p>
+                        </div>
+                        <div>
+                            <span class="text-3xl font-bold text-blue-600">200+</span>
+                            <p class="text-gray-500">Clientes Satisfeitos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="py-20 px-4 bg-gray-900 text-white">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-12">
+                     <span class="text-blue-500 font-semibold reveal">NOSSOS SERVIÇOS</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mt-2 reveal" style="transition-delay: 0.2s;">Consultoria Imobiliária Completa</h2>
+                </div>
+                <div id="progress-slider" class="relative reveal" style="transition-delay: 0.4s;">
+                    <div id="slider-content" class="relative w-full 2xl:h-[500px] h-[350px] overflow-hidden rounded-xl shadow-lg"></div>
+                    <div id="slider-buttons" class="grid grid-cols-2 md:grid-cols-4 mt-4 gap-2"></div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="properties" class="py-20 px-4 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-blue-600 font-semibold reveal">PORTFÓLIO</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-2 reveal" style="transition-delay: 0.2s;">Imóveis em Destaque</h2>
+                    <p class="max-w-2xl mx-auto text-gray-600 mt-4 reveal" style="transition-delay: 0.3s;">
+                        Explore uma seleção exclusiva de propriedades disponíveis na Riviera e em São Paulo.
+                    </p>
+                </div>
+
+                <div id="filter-container" class="flex justify-center gap-2 mb-10 reveal" style="transition-delay: 0.4s;">
+                    <button data-filter="all" class="filter-btn active px-6 py-2 rounded-full font-medium transition-colors duration-300 border border-gray-300 hover:bg-gray-200">Todos</button>
+                    <button data-filter="novo" class="filter-btn px-6 py-2 rounded-full font-medium transition-colors duration-300 border border-gray-300 hover:bg-gray-200">Novos</button>
+                    <button data-filter="usado" class="filter-btn px-6 py-2 rounded-full font-medium transition-colors duration-300 border border-gray-300 hover:bg-gray-200">Usados</button>
+                </div>
+
+                <div id="properties-grid" class="columns-2 md:columns-3 xl:columns-4 gap-4">
+                    </div>
+            </div>
+        </section>
+
+        <section id="faq" class="py-20 px-4 bg-gray-900 text-white">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-blue-500 font-semibold reveal">DÚVIDAS?</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mt-2 reveal" style="transition-delay: 0.2s;">Perguntas Frequentes</h2>
+                </div>
+                <div id="faq-accordion" class="space-y-4 reveal" style="transition-delay: 0.4s;"></div>
+            </div>
+        </section>
+
+        <section id="contact" class="py-20 px-4 bg-gray-100">
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="bg-blue-700 text-white p-8 sm:p-12 rounded-2xl shadow-xl">
+                    <span class="text-blue-200 font-semibold reveal">VAMOS CONVERSAR?</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-2 reveal" style="transition-delay: 0.2s;">Entre em Contato</h2>
+                    <p class="max-w-2xl mx-auto text-blue-100 mt-4 mb-10 reveal" style="transition-delay: 0.3s;">
+                        Pronto para dar o próximo passo? Envie uma mensagem e retornarei o mais breve possível para agendarmos uma conversa.
+                    </p>
+                    <form action="#" method="POST" class="space-y-6 reveal" style="transition-delay: 0.4s;">
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <input type="text" name="name" placeholder="Seu Nome" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-900 placeholder-gray-500">
+                            <input type="email" name="email" placeholder="Seu E-mail" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-900 placeholder-gray-500">
+                        </div>
+                        <div>
+                            <input type="tel" name="phone" placeholder="Seu Telefone" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-900 placeholder-gray-500">
+                        </div>
+                        <div>
+                            <textarea name="message" rows="5" placeholder="Sua Mensagem" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-900 placeholder-gray-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto bg-white hover:bg-blue-100 text-blue-700 font-bold py-3 px-10 rounded-lg transition-colors">
+                            Enviar Mensagem
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="text-center md:text-left">
+                    <a href="#" class="text-2xl font-bold text-white uppercase mb-4">Renan Santana</a>
+                    <p class="text-sm text-gray-400 mt-2">&copy; 2025. Todos os direitos reservados.</p>
+                </div>
+                
+                <div class="flex justify-center space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-transform hover:scale-110">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-transform hover:scale-110">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.85s-.011 3.585-.069 4.85c-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07s-3.585-.012-4.85-.07c-3.252-.148-4.771-1.691-4.919-4.919-.058-1.265-.069-1.645-.069-4.85s.011-3.585.069-4.85c.149-3.225 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.85-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072s3.667-.014 4.947-.072c4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.947s-.014-3.667-.072-4.947c-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.689-.073-4.948-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zM12 16c-2.209 0-4-1.791-4-4s1.791-4 4-4 4 1.791 4 4-1.791 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44s-1.44-.645-1.44-1.44.646-1.44 1.44-1.44 1.44.645 1.44 1.44z"/></svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-transform hover:scale-110">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <div class="floating-buttons">
+        <a href="https://wa.me/5511933128603?text=Olá,%20Renan!%20Tenho%20interesse%20em%20um%20imóvel."
+           class="floating-btn whatsapp-pulse-btn" target="_blank" rel="noopener noreferrer" aria-label="Contato via WhatsApp">
+            <img src="data:image/png;base64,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" alt="whatsapp--v1">
+        </a>
+    </div>
+
+    <div id="image-modal" class="hidden fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-4">
+        <div id="modal-content" class="relative bg-white rounded-lg shadow-xl max-w-4xl max-h-[90vh] flex flex-col">
+            <button id="modal-close-button" class="absolute -top-4 -right-4 bg-white text-black rounded-full p-2 z-10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <img id="modal-image" src="" class="rounded-t-lg object-contain h-auto w-full max-h-[75vh]">
+            <div class="p-4 rounded-b-lg">
+                <h3 id="modal-title" class="text-xl font-bold"></h3>
+                <p id="modal-details" class="text-gray-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Lógica do Header e Menu Mobile
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenuCloseButton = document.getElementById('mobile-menu-close-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const openMenu = () => mobileMenu.classList.remove('translate-x-full');
+            const closeMenu = () => mobileMenu.classList.add('translate-x-full');
+            mobileMenuButton.addEventListener('click', openMenu);
+            mobileMenuCloseButton.addEventListener('click', closeMenu);
+            document.querySelectorAll('.mobile-menu-link').forEach(link => link.addEventListener('click', closeMenu));
+
+            // Lógica de Animação de Entrada
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            
+            // --- DADOS PARA AS SEÇÕES ---
+            const agentPhoneNumber = '5511974132034';
+            const services = [
+                { img: 'https://images.pexels.com/photos/312029/pexels-photo-312029.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2', title: 'Compra e Venda', desc: 'Assessoria completa desde a prospecção até a assinatura do contrato, garantindo o melhor negócio.', sliderName: 'venda' },
+                { img: 'https://images.pexels.com/photos/5409664/pexels-photo-5409664.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2', title: 'Avaliação de Imóveis', desc: 'Análise técnica e mercadológica detalhada para definir o valor justo do seu imóvel.', sliderName: 'avaliacao' },
+                { img: 'https://images.pexels.com/photos/7567443/pexels-photo-7567443.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2', title: 'Consultoria de Investimento', desc: 'Identificação de oportunidades de alta rentabilidade no mercado imobiliário.', sliderName: 'investimento' },
+                { img: 'https://images.pexels.com/photos/7648398/pexels-photo-7648398.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2', title: 'Assessoria Jurídica', desc: 'Suporte jurídico especializado para garantir sua tranquilidade e a conformidade legal.', sliderName: 'juridico' }
+            ];
+            const properties = [
+                { id: 1, type: 'novo', title: 'Cobertura com Vista para o Mar', location: 'Riviera de São Lourenço', price: 'R$ 4.500.000', details: '4 Suítes | 5 Banheiros | 220 m²', img: 'https://images.pexels.com/photos/1732414/pexels-photo-1732414.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+                { id: 2, type: 'usado', title: 'Apartamento de Luxo nos Jardins', location: 'Jardins, São Paulo', price: 'R$ 6.200.000', details: '3 Suítes | 4 Banheiros | 280 m²', img: 'https://images.pexels.com/photos/221024/pexels-photo-221024.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+                { id: 3, type: 'novo', title: 'Casa Moderna em Condomínio', location: 'Riviera de São Lourenço', price: 'R$ 3.800.000', details: '3 Suítes | 3 Banheiros | 180 m²', img: 'https://images.pexels.com/photos/208736/pexels-photo-208736.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+                { id: 4, type: 'usado', title: 'Loft Duplex no Itaim Bibi', location: 'Itaim Bibi, São Paulo', price: 'R$ 2.900.000', details: '2 Suítes | 3 Banheiros | 150 m²', img: 'https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+                { id: 5, type: 'novo', title: 'Apartamento Espaçoso em Moema', location: 'Moema, São Paulo', price: 'R$ 5.100.000', details: '4 Quartos | 4 Banheiros | 250 m²', img: 'https://images.pexels.com/photos/276724/pexels-photo-276724.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+                { id: 6, type: 'usado', title: 'Mansão com Piscina e Jardim', location: 'Riviera de São Lourenço', price: 'R$ 7.000.000', details: '5 Suítes | 6 Banheiros | 350 m²', img: 'https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+                { id: 7, type: 'novo', title: 'Penthouse Exclusiva', location: 'Vila Nova Conceição, SP', price: 'R$ 12.500.000', details: '4 Suítes | 6 Banheiros | 450 m²', img: 'https://images.pexels.com/photos/101808/pexels-photo-101808.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }
+            ];
+            const faqs = [ { question: "Quais documentos são necessários para comprar um imóvel?", answer: "Geralmente, você precisará de RG, CPF, comprovante de estado civil, comprovante de endereço e comprovante de renda. Para imóveis financiados, outros documentos podem ser solicitados pelo banco." }, { question: "Como funciona o processo de financiamento imobiliário?", answer: "O processo envolve a simulação do crédito, análise de crédito pelo banco, avaliação do imóvel, e por fim, a assinatura do contrato. Oferecemos assessoria completa em todas essas etapas." }, { question: "Qual a diferença de custo de vida entre Riviera e São Paulo?", answer: "São Paulo tende a ter um custo mais elevado em serviços e dia a dia. Riviera tem custos relacionados à manutenção de imóveis de veraneio, como condomínio e IPTU, que podem ser altos dependendo do padrão." }, { question: "É um bom momento para investir em imóveis?", answer: "O mercado imobiliário de alto padrão é historicamente resiliente e uma excelente forma de dolarizar e proteger o patrimônio, especialmente em localidades premium como Riviera e bairros nobres de SP." }, { question: "Quais são suas taxas de serviço?", answer: "A comissão de corretagem é padrão de mercado, fixada em 6% sobre o valor da venda do imóvel, paga pelo vendedor. Todos os valores são formalizados em contrato para total transparência." } ];
+
+            // Lógica do Slider de Serviços
+            const sliderContent = document.getElementById('slider-content'); const sliderButtons = document.getElementById('slider-buttons');
+            let activeSlider = services[0].sliderName; let slideInterval;
+            function renderSlider() {
+                sliderContent.innerHTML = ''; sliderButtons.innerHTML = '';
+                services.forEach(item => {
+                    const img = document.createElement('img'); img.src = item.img; img.alt = item.title;
+                    img.className = `absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out ${item.sliderName === activeSlider ? 'opacity-100' : 'opacity-0'}`;
+                    img.dataset.slider = item.sliderName; sliderContent.appendChild(img);
+                    const btn = document.createElement('button');
+                    btn.className = `slider-btn relative text-left p-4 rounded-md overflow-hidden transition-colors ${item.sliderName === activeSlider ? 'bg-blue-600 text-white' : 'bg-white text-gray-800'}`;
+                    btn.dataset.slider = item.sliderName;
+                    btn.innerHTML = `<h3 class="font-bold text-lg mb-1 relative z-10">${item.title}</h3><p class="text-sm relative z-10 line-clamp-2 ${item.sliderName === activeSlider ? 'text-gray-200' : 'text-gray-600'}">${item.desc}</p><div class="progress-bar absolute bottom-0 left-0 h-1 bg-white" style="width: ${item.sliderName === activeSlider ? '100%' : '0%'}"></div>`;
+                    sliderButtons.appendChild(btn);
+                });
+                document.querySelectorAll('.slider-btn').forEach(btn => btn.addEventListener('click', () => changeSlide(btn.dataset.slider)));
+            }
+            function changeSlide(sliderName) {
+                if (activeSlider === sliderName) return; activeSlider = sliderName;
+                document.querySelectorAll('#slider-content img').forEach(img => { img.classList.toggle('opacity-100', img.dataset.slider === activeSlider); img.classList.toggle('opacity-0', img.dataset.slider !== activeSlider); });
+                document.querySelectorAll('.slider-btn').forEach(btn => {
+                    const progressBar = btn.querySelector('.progress-bar'); const isActive = btn.dataset.slider === activeSlider;
+                    btn.classList.toggle('bg-blue-600', isActive); btn.classList.toggle('text-white', isActive); btn.classList.toggle('bg-white', !isActive); btn.classList.toggle('text-gray-800', !isActive);
+                    btn.querySelector('p').classList.toggle('text-gray-200', isActive); btn.querySelector('p').classList.toggle('text-gray-600', !isActive);
+                    progressBar.style.transition = 'none'; progressBar.style.width = '0%';
+                    if (isActive) setTimeout(() => { progressBar.style.transition = 'width 5s linear'; progressBar.style.width = '100%'; }, 50);
+                });
+                startInterval();
+            }
+            function startInterval() {
+                clearInterval(slideInterval);
+                slideInterval = setInterval(() => { const currentIndex = services.findIndex(s => s.sliderName === activeSlider); changeSlide(services[(currentIndex + 1) % services.length].sliderName); }, 5000);
+            }
+            renderSlider(); startInterval();
+
+            // Lógica dos Imóveis (Masonry), Filtros e Modal
+            const propertiesGrid = document.getElementById('properties-grid'); const filterContainer = document.getElementById('filter-container'); const imageModal = document.getElementById('image-modal'); const modalImage = document.getElementById('modal-image'); const modalTitle = document.getElementById('modal-title'); const modalDetails = document.getElementById('modal-details'); const modalCloseButton = document.getElementById('modal-close-button');
+            function renderProperties(filter = 'all') {
+                propertiesGrid.innerHTML = '';
+                const filtered = properties.filter(p => filter === 'all' || p.type === filter);
+                filtered.forEach(prop => {
+                    const item = document.createElement('figure');
+                    item.className = 'masonry-item group w-full rounded-lg relative bg-white overflow-hidden cursor-pointer reveal';
+                    item.dataset.type = prop.type;
+                    const message = encodeURIComponent(`Olá, Renan. Tenho interesse no imóvel: ${prop.title} - ${prop.location}. Poderia me dar mais informações?`);
+                    const whatsappUrl = `https://wa.me/${agentPhoneNumber}?text=${message}`;
+                    item.innerHTML = `
+                        <img src="${prop.img}" class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 p-4 text-white">
+                            <h3 class="font-bold text-lg">${prop.title}</h3>
+                            <p class="text-sm text-gray-200">${prop.location}</p>
+                        </div>
+                        <a href="${whatsappUrl}" target="_blank" class="property-whatsapp-link absolute top-3 right-3 z-10 bg-green-500 text-white p-2 rounded-full transition-transform hover:scale-110 opacity-0 group-hover:opacity-100 duration-300">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157.1zM223.9 439.6c-38.2 0-73.7-14.7-101.6-40.4l-7.1-4.2-75.8 19.9 20.2-74.1-4.5-7.4c-24.9-41.4-38.3-90.3-38.3-141.2 0-108.8 88.5-197.3 197.4-197.3 54.8 0 104.2 21.5 140.2 57.4 36 36 57.4 85.4 57.4 140.2 0 108.8-88.5 197.3-197.4 197.3zm108.2-132.3c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                        </a>
+                    `;
+                    item.addEventListener('click', () => openImageModal(prop));
+                    const whatsappBtn = item.querySelector('.property-whatsapp-link');
+                    whatsappBtn.addEventListener('click', (e) => e.stopPropagation());
+                    propertiesGrid.appendChild(item);
+                });
+                document.querySelectorAll('.masonry-item').forEach(el => observer.observe(el));
+            }
+            function openImageModal(prop) {
+                modalImage.src = prop.img; modalTitle.textContent = `${prop.title} - ${prop.price}`;
+                modalDetails.textContent = `${prop.location} | ${prop.details}`; imageModal.classList.remove('hidden');
+            }
+            function closeImageModal() { imageModal.classList.add('hidden'); }
+            modalCloseButton.addEventListener('click', closeImageModal);
+            imageModal.addEventListener('click', (e) => { if (e.target === imageModal) closeImageModal(); });
+            filterContainer.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active'); renderProperties(e.target.dataset.filter);
+                }
+            });
+            renderProperties();
+
+            // Lógica do FAQ
+            const faqAccordion = document.getElementById('faq-accordion');
+            faqs.forEach(faq => {
+                const item = document.createElement('div');
+                item.className = 'accordion-item bg-white border-gray-700 rounded-lg';
+                item.innerHTML = `<button class="accordion-header w-full flex justify-between items-center text-left p-5 font-semibold text-gray-800"><span>${faq.question}</span><span class="plus-icon transition-transform duration-300 text-blue-500"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span></button><div class="accordion-content"><p class="p-5 pt-0 text-gray-600">${faq.answer}</p></div>`;
+                faqAccordion.appendChild(item);
+            });
+            document.querySelectorAll('.accordion-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const item = header.parentElement; const wasActive = item.classList.contains('active');
+                    document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+                    if (!wasActive) item.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
